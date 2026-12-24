@@ -895,7 +895,7 @@ const OG_JPEG_BASE64 =
   "oopAFFFFA0LilooqQQUoFFFAxcUUUUmAUuKKKQC0UUUmNCgUuKKKQwpQKKKBoXFFFFSIKUDNFFBQuKKKKkBcUtFFABRRRQAuKWii" +
   "pGLiloooGf/Z";
 
-module.exports = function handler(req, res) {
+export default function handler(req, res) {
   const buf = Buffer.from(OG_JPEG_BASE64, "base64");
   res.setHeader("Content-Type", "image/jpeg");
   res.setHeader("Content-Length", buf.length);
