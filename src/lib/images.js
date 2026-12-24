@@ -55,6 +55,7 @@ export const ART = {
   proposalReal: 'img-5b499dbb917c2e94.jpg',
   lane: 'img-e77c332be0afecdb.webp',
   bike: 'img-8dbe6cdde5bbd51b.webp',
+  bikeRide: 'img-faead35fb30ae092.webp',
   ride: 'img-faead35fb30ae092.webp',
   cheek: 'img-f2e80d07692d62f9.webp',
   forehead: 'img-39f06d2aab6091f0.webp',

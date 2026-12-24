@@ -1,507 +1,930 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { Camera, Phone, PhoneOff, Send, RotateCcw, Check, X, Coffee, IceCreamCone, UtensilsCrossed, Heart } from 'lucide-react';
-import confetti from 'canvas-confetti';
-import gsap from 'gsap';
-import { Img, SceneFrame, Hint, Body, HoldButton } from '../components/ui';
-import { ART, ORBS, CAM_SHOTS, useImages } from '../lib/images';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFilm, heartsFound } from '../store/useFilm';
+import { Char, HeartFind, Img, SceneHead, Thought, Bubble, popHearts } from '../components/chrome';
 import { AudioFX } from '../lib/audio';
+import { ART } from '../lib/images';
+import { ORBS, CAM_SHOTS } from '../lib/filmData';
+
+/* ── 7 · City Ride ────────────────────────────────────────────── */
+const STOPS = [
+  { at: 30, label: 'Lemonade', title: 'Stop 1 · Lemonade Stall', text: '“Two lemonades, please.” — “Extra mint in mine?” — “Already ordered it.” — “You remember everything.”', action: 'Clink the glasses', need: 1, doneText: 'Clink! That familiar lemonade-glass sound.', sfx: 'clink' },
+  { at: 60, label: 'Jhalmuri', title: 'Stop 2 · Jhalmuri Cart', text: '“One more packet?” — “You still owe me from 2020.” Tap five times to finish the jhalmuri.', action: 'Eat the jhalmuri', need: 5, doneText: 'Five done! “Still as fiery as you.”', sfx: 'crunch' },
+  { at: 90, label: 'Kulfi', title: 'Stop 3 · Kulfi', text: 'One kulfi, two spoons. The last bite is fought over every time — and she wins every time.', action: 'Take a bite', need: 2, doneText: 'The last bite is hers. As it should be.', sfx: 'chime' },
+];
+const PICKUP = [
+  { btn: 'Scold him', bubble: ['her', 'Mimi', 'Twenty minutes, Aru. The bus-stop sign knows me by name now!'], hint: 'Scolded! Now hear his sorry', prog: 0.05 },
+  { btn: 'Hear his sorry', bubble: ['me', 'Aru', 'Sorry, sorry! No excuses — hop on, jhalmuri is on me.'], hint: 'Jhalmuri has been offered…', prog: 0.09 },
+  { btn: 'Name your price', bubble: ['her', 'Mimi', 'Jhalmuri plus kulfi. Or I am taking the bus.'], hint: 'Jhalmuri plus kulfi — deal sealed!', prog: 0.12 },
+  { btn: 'Hop on the bike ♥' },
+];
 
 export function CityRide() {
-  const unlock = useFilm((s) => s.unlock);
-  const [stage, setStage] = useState(0);
-  const [ride, setRide] = useState(0);
-  const [stops, setStops] = useState([false, false, false]);
-  const stopDefs = [
-    { icon: Coffee, label: 'Clink the tea', line: 'Roadside tea, two clay cups, one shared silence.' },
-    { icon: UtensilsCrossed, label: 'Momos, extra spicy', line: 'She steals the last momo. Every single time.' },
-    { icon: IceCreamCone, label: 'One cone, two spoons', line: 'One cone, two spoons, zero regrets.' },
-  ];
-  return (
-    <SceneFrame scene={6} kicker="2022 onwards · the blue motorcycle" title="The city becomes ours" hero={ART.lane} heroPos="center" tall>
-      <div className="relative -mt-2 h-[132px]">
-        <motion.div
-          animate={{ x: `${ride * 52}%`, y: [0, -3, 0] }}
-          transition={{ y: { repeat: Infinity, duration: 0.45 }, x: { ease: 'linear', duration: 0.15 } }}
-          className="absolute bottom-0 left-0 w-[74%]"
-        >
-          <Img k={stage < 3 ? ART.bike : ART.ride} alt="The blue motorcycle" className="w-full drop-shadow-[0_22px_30px_rgba(0,0,0,.65)]" />
-        </motion.div>
-        <span className="chip absolute right-0 top-0">{stage < 3 ? 'Lamp post · 7:40 PM' : `Riding · ${Math.round(ride * 100)}%`}</span>
-      </div>
-
-      {stage < 3 ? (
-        <div className="mt-2">
-          <div className="flex items-start gap-3.5">
-            <Img k={stage === 0 ? ART.mimiPout : ART.mimiLaugh} alt="Mimi" className="h-28 w-auto shrink-0 drop-shadow-[0_14px_24px_rgba(0,0,0,.6)]" />
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={stage}
-                initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 14 }}
-                className="rounded-[22px] rounded-tl-md border border-paper/14 bg-coal/85 p-4 backdrop-blur-xl"
-              >
-                <p className="text-[15.5px] leading-relaxed">
-                  {stage === 0 && '“Late. Again. The lamp post and I have become close friends waiting for you.”'}
-                  {stage === 1 && '“Sorry is not a time machine, Aru.”'}
-                  {stage === 2 && '“Fine. One condition — tea, momos, and you never rush the ride home.”'}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <button type="button" className="btn-solid mt-5 w-full" onClick={() => { setStage(stage + 1); AudioFX.sfx('pop'); }}>
-            {stage === 0 ? 'Take the scolding' : stage === 1 ? 'Say sorry properly' : 'Accept her condition'}
-          </button>
-        </div>
-      ) : (
-        <div className="mt-2">
-          <HoldButton label={ride >= 1 ? 'We rode the whole town' : 'Hold on tight — ride'} holdMs={2600} onProgress={setRide}
-            onDone={() => AudioFX.sfx('bell')} />
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
-            {stopDefs.map((s, i) => (
-              <button
-                key={s.label} type="button" disabled={ride < (i + 1) * 0.3}
-                onClick={() => { const n = [...stops]; n[i] = true; setStops(n); AudioFX.sfx('pop'); if (n.every(Boolean)) unlock(6); }}
-                className={`rounded-[20px] border p-3.5 text-center transition active:scale-95 disabled:opacity-30 ${
-                  stops[i] ? 'border-vermilion bg-vermilion text-white' : 'border-paper/18 bg-coal/70 text-paper backdrop-blur-md'
-                }`}
-              >
-                <s.icon size={20} className="mx-auto" />
-                <span className="mt-1.5 block text-[11px] font-bold leading-tight">{s.label}</span>
-              </button>
-            ))}
-          </div>
-          <AnimatePresence>
-            {stops.some(Boolean) && (
-              <motion.p key={stops.join()} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                className="mt-4 text-center font-display text-[17px] italic text-paper/90">
-                {stopDefs[stops.lastIndexOf(true)].line}
-              </motion.p>
-            )}
-          </AnimatePresence>
-          <Hint>Hold to ride · tap each pit stop as it unlocks</Hint>
-        </div>
-      )}
-    </SceneFrame>
-  );
-}
-
-export function Fights() {
-  const unlock = useFilm((s) => s.unlock);
+  const { setProgress, unlock, setHint } = useFilm();
+  const [arrived, setArrived] = useState(false);
   const [step, setStep] = useState(0);
-  const beats = [
-    { img: ART.teasing, pos: 'center 25%', text: 'We fight about everything — late replies, last bites, whose playlist. Ego first, always.' },
-    { img: ART.cheek, pos: 'center 18%', text: 'Then he squeezes both my cheeks like this, and the anger just… melts. Annoying. Effective.' },
-    { img: ART.forehead, pos: 'center 18%', text: 'A forehead kiss later, we are us again. Walking away was never on the menu.' },
-  ];
-  const b = beats[step];
-  return (
-    <SceneFrame scene={7} kicker="The fights that never ended us" title="Storm, then sunshine" hero={b.img} heroPos={b.pos} tall>
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={step}
-          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-          className="font-display text-[21px] italic leading-snug text-paper/92"
-        >
-          {b.text}
-        </motion.p>
-      </AnimatePresence>
-      <div className="mt-5 flex gap-1.5">
-        {beats.map((_, i) => (
-          <span key={i} className={`h-[3px] flex-1 rounded-full ${i <= step ? 'bg-vermilion' : 'bg-paper/18'}`} />
-        ))}
-      </div>
-      <div className="mt-auto pt-6">
-        <button type="button" className="btn-solid w-full"
-          onClick={() => { if (step < 2) setStep(step + 1); else { unlock(7); AudioFX.sfx('sparkle'); } }}>
-          {step === 0 ? 'Let the sulk melt' : step === 1 ? 'Patch it up' : 'A thousand fights, still us'}
-        </button>
-      </div>
-    </SceneFrame>
-  );
-}
+  const [riding, setRiding] = useState(false);
+  const [ride, setRide] = useState(0);
+  const [stopIdx, setStopIdx] = useState(null);
+  const [stopCount, setStopCount] = useState(0);
+  const [doneStops, setDoneStops] = useState([]);
+  const [finishedRide, setFinishedRide] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const stageRef = useRef(null);
+  const rideRef = useRef(0);
+  const holdTimer = useRef(null);
+  const downAt = useRef(0);
 
-export function SulkCall() {
-  const unlock = useFilm((s) => s.unlock);
-  const [phase, setPhase] = useState('idle');
-  const [msgs, setMsgs] = useState([]);
-  const timers = useRef([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const push = (m, delay) =>
-    timers.current.push(window.setTimeout(() => { setMsgs((s) => [...s, m]); AudioFX.sfx('pop'); }, delay));
+  useEffect(() => {
+    const t = setTimeout(() => { setArrived(true); AudioFX.sfx('thump'); }, 380);
+    const t2 = setTimeout(() => navigator.vibrate?.(30), 1550);
+    return () => { clearTimeout(t); clearTimeout(t2); };
+  }, []);
+  useEffect(() => () => { clearInterval(holdTimer.current); AudioFX.engine(false); }, []);
 
-  const call = () => {
-    setPhase('ringing'); setMsgs([]);
-    AudioFX.sfx('ring');
-    timers.current.push(window.setTimeout(() => {
-      setPhase('chat');
-      push({ from: 'mimi', text: 'Hello.' }, 350);
-      push({ from: 'aru', text: 'Hello…' }, 1050);
-      push({ from: 'mimi', text: 'Have you eaten?' }, 1850);
-    }, 2300));
-  };
-  const answer = (yes) => {
-    push({ from: 'aru', text: yes ? 'Yes, I ate.' : 'Not yet…' }, 150);
-    if (yes) push({ from: 'mimi', text: 'Good. That is all I called to ask.' }, 950);
-    else {
-      push({ from: 'mimi', text: 'Then eat. Now.' }, 950);
-      push({ from: 'aru', text: 'Okay. I will.' }, 1700);
-      push({ from: 'mimi', text: 'That is all I called to say. Eat properly.' }, 2450);
-    }
-    const base = yes ? 1750 : 3250;
-    push({ from: 'aru', text: 'Hmm.' }, base);
-    push({ from: 'mimi', text: 'Fine. Hanging up now.' }, base + 800);
-    timers.current.push(window.setTimeout(() => { setPhase('done'); unlock(8); }, base + 1500));
-  };
-
-  return (
-    <SceneFrame scene={8} kicker="An evening of sulking · still, she called" title="Angry, yet she called" hero={ART.tongue} heroPos="center 18%">
-      <div className="rounded-[28px] border border-paper/14 bg-coal/88 p-5 backdrop-blur-xl">
-        <div className="flex items-center gap-4">
-          <Img k={ART.aruPresent} alt="Aru" className="h-20 w-auto drop-shadow-[0_12px_20px_rgba(0,0,0,.6)]" />
-          <div>
-            <p className="font-display text-3xl font-semibold">Aru</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/55">
-              {phase === 'idle' && 'You are angry. Call anyway?'}
-              {phase === 'ringing' && 'Calling…'}
-              {phase === 'chat' && 'Connected · 00:07'}
-              {phase === 'done' && 'Call ended'}
-            </p>
-          </div>
-          {phase === 'idle' && (
-            <motion.button
-              type="button" onClick={call}
-              animate={{ scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.5 }}
-              className="ml-auto grid h-16 w-16 shrink-0 place-items-center rounded-full bg-emerald-600 shadow-[0_0_36px_-4px_rgba(16,185,129,.75)] active:scale-90"
-              aria-label="Call Aru"
-            >
-              <Phone size={26} className="fill-white text-white" />
-            </motion.button>
-          )}
-          {phase === 'ringing' && (
-            <div className="ml-auto flex gap-1.5" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <motion.span key={i} animate={{ opacity: [0.25, 1, 0.25] }} transition={{ repeat: Infinity, duration: 1.1, delay: i * 0.18 }}
-                  className="h-2.5 w-2.5 rounded-full bg-vermilion" />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {(phase === 'chat' || phase === 'done') && (
-          <div className="mt-5 flex min-h-[168px] flex-col justify-end gap-2">
-            <AnimatePresence>
-              {msgs.map((m, i) => (
-                <motion.p
-                  key={i}
-                  initial={{ opacity: 0, y: 12, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 340, damping: 22 }}
-                  className={`max-w-[85%] rounded-[22px] px-4 py-2.5 text-[14.5px] ${
-                    m.from === 'mimi' ? 'self-end rounded-br-md bg-vermilion text-white' : 'self-start rounded-bl-md bg-paper/12'
-                  }`}
-                >
-                  {m.text}
-                </motion.p>
-              ))}
-            </AnimatePresence>
-          </div>
-        )}
-
-        {phase === 'chat' && msgs.length === 3 && (
-          <div className="mt-4">
-            <p className="mb-2.5 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-paper/55">What will Aru say?</p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button type="button" className="btn-accent" onClick={() => answer(true)}>Yes, I ate</button>
-              <button type="button" className="btn-line" onClick={() => answer(false)}>Not yet</button>
-            </div>
-          </div>
-        )}
-        {phase === 'done' && (
-          <>
-            <p className="mt-4 text-center font-display text-[17px] italic text-paper/90">
-              Angry all evening — yet she could not sleep without knowing he had eaten.
-            </p>
-            <button type="button" className="btn-line mx-auto mt-4 flex" onClick={() => { setPhase('idle'); setMsgs([]); }}>
-              <PhoneOff size={15} /> Call again
-            </button>
-          </>
-        )}
-      </div>
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
-        {[ART.teasing, ART.tongue, ART.cheek].map((k, i) => (
-          <Img key={k} k={k} alt={['Teasing selfie', 'Tongue-out tease', 'Cheek squeeze'][i]}
-            className="h-24 w-full rounded-[18px] border border-paper/12 object-cover object-top" />
-        ))}
-      </div>
-    </SceneFrame>
-  );
-}
-
-export function Tomorrow() {
-  const unlock = useFilm((s) => s.unlock);
-  const [p, setP] = useState(0);
-  const stages = [
-    { img: ART.aruCareer, pos: 'center 12%', title: 'Late-night grind', text: 'Same age, same questions from the world: “When will you settle?” First, he had to stand on his own feet.' },
-    { img: ART.aruPresent, pos: 'center 12%', title: 'The breakthrough', text: 'Interviews, rejections, one yes that changed the math of every dream.' },
-    { img: ART.bridgeAnime, pos: 'center 28%', title: 'Steady mornings', text: 'Not rich in noise. Rich in calm. A partner who shows up — every day, on time, finally.' },
-  ];
-  const idx = Math.min(2, Math.floor(p * 3));
-  const s = stages[idx];
-  return (
-    <SceneFrame scene={9} kicker="The wait for tomorrow" title="Standing strong" hero={ART.bridgeAnime} heroPos="center 28%" tall>
-      <AnimatePresence mode="wait">
-        <motion.div key={idx} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
-          <h3 className="font-display text-2xl font-semibold">{s.title}</h3>
-          <Body className="mt-2">{s.text}</Body>
-        </motion.div>
-      </AnimatePresence>
-      <div className="mt-5 h-[3px] overflow-hidden rounded-full bg-paper/15">
-        <div className="h-full rounded-full bg-vermilion transition-[width] duration-100" style={{ width: `${p * 100}%` }} />
-      </div>
-      <div className="mt-auto pt-6">
-        <HoldButton label="Hold — move time forward" holdMs={3000} onProgress={setP}
-          onDone={() => { unlock(9); AudioFX.sfx('sparkle'); }} />
-        <Hint>No villains here · just timing and patience</Hint>
-      </div>
-    </SceneFrame>
-  );
-}
-
-export function Cameraman() {
-  const unlock = useFilm((s) => s.unlock);
-  const [shot, setShot] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [flash, setFlash] = useState(false);
-  const current = CAM_SHOTS[shot];
-  const shoot = () => {
-    AudioFX.sfx('shutter');
-    setFlash(true);
-    setTimeout(() => { setFlash(false); setRevealed(true); }, 260);
+  const setRideBoth = (v) => {
+    rideRef.current = v;
+    setRide(v);
+    setProgress(6, 0.12 + (v / 100) * 0.88);
   };
   const advance = () => {
-    if (shot < CAM_SHOTS.length - 1) { setShot(shot + 1); setRevealed(false); }
-    else { unlock(10); AudioFX.sfx('sparkle'); }
-  };
-  return (
-    <SceneFrame
-      scene={10}
-      kicker={`Personal cameraman · shot ${shot + 1} of ${CAM_SHOTS.length}`}
-      title="His favourite model"
-      hero={revealed ? current.photo : current.shoot}
-      heroPos="center 18%"
-      tall
-    >
-      {flash && <div className="pointer-events-none fixed inset-0 z-[60] bg-white" />}
-      <span className="chip self-start">{revealed ? 'The shot' : 'Behind the lens'}</span>
-      <AnimatePresence mode="wait">
-        {revealed ? (
-          <motion.p key={`cap-${shot}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-            className="mt-4 font-display text-[20px] italic leading-snug text-paper/92">
-            {current.caption}
-          </motion.p>
-        ) : (
-          <motion.p key={`pre-${shot}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4">
-            <Body>With a model this beautiful, the photos take themselves. Press the shutter.</Body>
-          </motion.p>
-        )}
-      </AnimatePresence>
-      <div className="mt-5 flex gap-1.5">
-        {CAM_SHOTS.map((_, i) => (
-          <span key={i} className={`h-[3px] flex-1 rounded-full ${i < shot || (i === shot && revealed) ? 'bg-vermilion' : 'bg-paper/18'}`} />
-        ))}
-      </div>
-      <div className="mt-auto pt-6">
-        {!revealed ? (
-          <motion.button
-            type="button" onClick={shoot} whileTap={{ scale: 0.88 }}
-            className="mx-auto grid h-[76px] w-[76px] place-items-center rounded-full border-4 border-paper bg-vermilion shadow-[0_18px_44px_-10px_rgba(225,75,50,.8)]"
-            aria-label="Press the shutter"
-          >
-            <Camera size={30} className="text-white" />
-          </motion.button>
-        ) : (
-          <button type="button" className="btn-solid w-full" onClick={advance}>
-            {shot < CAM_SHOTS.length - 1 ? 'Next shot' : 'That is the album'}
-          </button>
-        )}
-        <Hint>{revealed ? 'Tap through the album' : 'Press the shutter'}</Hint>
-      </div>
-    </SceneFrame>
-  );
-}
-
-function ThirteenthPage({ onClose }) {
-  const canvas = useRef(null);
-  const drawing = useRef(false);
-  const draw = (e) => {
-    if (!drawing.current) return;
-    const c = canvas.current; const ctx = c?.getContext('2d');
-    if (!c || !ctx) return;
-    const r = c.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * c.width;
-    const y = ((e.clientY - r.top) / r.height) * c.height;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, 28);
-    g.addColorStop(0, 'rgba(232,200,122,.95)');
-    g.addColorStop(0.4, 'rgba(225,75,50,.5)');
-    g.addColorStop(1, 'rgba(225,75,50,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
-  };
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[80] grid place-items-center bg-ink/92 p-5 backdrop-blur-md">
-      <motion.div
-        initial={{ scale: 0.92, y: 30 }} animate={{ scale: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 170, damping: 20 }}
-        className="relative w-full max-w-[480px] overflow-hidden rounded-[28px] border border-paper/16 bg-coal p-6 text-center"
-      >
-        <button type="button" onClick={onClose} aria-label="Close the 13th page" className="chip absolute right-4 top-4 z-10 !px-2.5"><X size={16} /></button>
-        <p className="kicker">You found all 12 hearts</p>
-        <h3 className="mt-2 font-display text-4xl font-semibold">The 13th Page</h3>
-        <p className="mt-2 font-display text-xl tracking-[0.34em] text-gold">A ♥ M</p>
-        <canvas
-          ref={canvas} width={640} height={420}
-          className="mt-5 h-[210px] w-full touch-none rounded-[20px] border border-paper/12 bg-[#100c0a]"
-          onPointerDown={(e) => { drawing.current = true; draw(e); }}
-          onPointerMove={draw}
-          onPointerUp={() => { drawing.current = false; }}
-          onPointerLeave={() => { drawing.current = false; }}
-        />
-        <p className="mt-4 text-[15px] leading-relaxed text-paper/85">
-          This page is still blank — because the next story has not been written yet.
-          We will write it together. Draw your heart in the stars.
-        </p>
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/45">To be opened again · 14 February 2032</p>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-export function Finale({ orb, setOrb }) {
-  const { hearts, reset, go } = useFilm();
-  const imgs = useImages();
-  const [letter, setLetter] = useState(false);
-  const [reply, setReply] = useState('');
-  const [copied, setCopied] = useState(false);
-  const [thirteenth, setThirteenth] = useState(false);
-  const found = heartsFound(hearts);
-  const days = (from) => Math.floor((Date.now() - new Date(from).getTime()) / 86400000).toLocaleString('en-IN');
-
-  useEffect(() => {
-    confetti({ particleCount: 90, spread: 100, origin: { y: 0.3 }, colors: ['#e14b32', '#c8a24a', '#f4ede1'] });
-  }, []);
-  useEffect(() => {
-    if (!letter) return;
-    const tween = gsap.fromTo('.letter-line', { opacity: 0, y: 18, rotate: -0.6 },
-      { opacity: 1, y: 0, rotate: 0, duration: 0.9, stagger: 0.45, ease: 'power3.out', delay: 0.15 });
-    return () => tween.kill();
-  }, [letter]);
-
-  const sendReply = async () => {
-    const text = reply.trim() || 'Aru, I watched our film…';
-    try {
-      if (navigator.share) { await navigator.share({ title: '14 FEBRUARY', text }); return; }
-      throw new Error('no share');
-    } catch {
-      try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+    const cur = PICKUP[step];
+    if (step < 3) {
+      setStep(step + 1);
+      setProgress(6, cur.prog);
+      setHint(cur.hint);
+      AudioFX.sfx('pop');
+    } else {
+      setRiding(true);
+      setHint('Press and hold to ride through town');
+      popHearts(stageRef.current, 7);
+      AudioFX.sfx('chime');
     }
   };
+  const tickRide = () => {
+    let v = rideRef.current + 1.15;
+    const stop = STOPS.find((s, i) => !doneStops.includes(i) && rideRef.current < s.at && v >= s.at);
+    if (stop) {
+      v = stop.at;
+      setRideBoth(v);
+      setStopIdx(STOPS.indexOf(stop));
+      setStopCount(0);
+      AudioFX.sfx(stop.sfx);
+      stopHold();
+      return;
+    }
+    if (v >= 100) {
+      v = 100;
+      setRideBoth(v);
+      stopHold();
+      if (!finishedRide) {
+        setFinishedRide(true);
+        popHearts(stageRef.current, 9);
+        AudioFX.sfx('chime');
+        unlock(6);
+      }
+      return;
+    }
+    setRideBoth(v);
+  };
+  const startHold = () => {
+    if (!riding || stopIdx !== null || finishedRide) return;
+    downAt.current = performance.now();
+    setHolding(true);
+    AudioFX.engine(true);
+    clearInterval(holdTimer.current);
+    holdTimer.current = setInterval(tickRide, 55);
+  };
+  const stopHold = () => {
+    clearInterval(holdTimer.current);
+    setHolding(false);
+    AudioFX.engine(false);
+    if (riding && stopIdx === null && !finishedRide && performance.now() - downAt.current < 220) {
+      setRideBoth(Math.min(100, rideRef.current + 3));
+    }
+  };
+  const stopAction = () => {
+    const stop = STOPS[stopIdx];
+    AudioFX.sfx('pop');
+    if (stopCount + 1 >= stop.need) {
+      setStopCount(stop.need);
+      popHearts(stageRef.current, 5);
+    } else setStopCount(stopCount + 1);
+  };
+  const rideOn = () => {
+    setDoneStops([...doneStops, stopIdx]);
+    setStopIdx(null);
+    setHint('Press and hold to ride through town');
+  };
+  const bubbles = PICKUP.slice(0, step).map((s) => s.bubble).filter(Boolean);
 
   return (
-    <SceneFrame scene={11} kicker="Finale · 14 February 2027" title="Happy 5th, Mimi" hero={ART.bridgeAnime} heroPos="center 22%" tall>
-      <div className="pointer-events-none relative z-20 -mt-6 text-center">
-        <span className="chip">Tap a floating memory · drag to look around</span>
-      </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-        <div className="rounded-[20px] border border-paper/14 bg-coal/80 p-4 backdrop-blur-md">
-          <p className="font-display text-3xl font-bold tabular-nums">{days('2020-03-03')}</p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-paper/55">days since “Hi”</p>
-        </div>
-        <div className="rounded-[20px] border border-paper/14 bg-coal/80 p-4 backdrop-blur-md">
-          <p className="font-display text-3xl font-bold tabular-nums">{days('2022-02-14')}</p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-paper/55">days of us</p>
-        </div>
-      </div>
-
-      {!letter ? (
-        <button type="button" className="btn-accent mt-5 w-full" onClick={() => { setLetter(true); AudioFX.sfx('bell'); }}>
-          Open the letter
-        </button>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0, y: 24, rotate: -0.6 }} animate={{ opacity: 1, y: 0, rotate: 0 }}
-          className="mt-5 rounded-[24px] bg-[#fdf6ec] p-6 text-[#3d2b1f] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]"
-        >
-          <p className="letter-line font-hand text-[27px] leading-snug">
-            Mimi, from a borrowed sketchbook to this rooftop of stars — every ordinary day
-            became a scene because you were in it. My quarrelsome lady, my calm, my home.
-          </p>
-          <p className="letter-line mt-3 font-hand text-[25px] leading-snug">
-            Since that one “Hi”, every single day, I have chosen you again. Happy 5 years.
-          </p>
-          <p className="letter-line mt-3 text-right font-hand text-[25px]">— your Aru</p>
-        </motion.div>
-      )}
-
-      {letter && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-          className="mt-4 rounded-[24px] border border-paper/14 bg-coal/85 p-4 backdrop-blur-xl">
-          <label htmlFor="reply" className="kicker">Your reply</label>
-          <textarea
-            id="reply" value={reply} onChange={(e) => setReply(e.target.value)} rows={2}
-            placeholder="Aru, I watched our film…"
-            className="mt-2.5 w-full resize-none rounded-[18px] border border-paper/12 bg-ink/60 p-3.5 text-[15px] text-paper placeholder:text-paper/35 focus:outline-none focus:ring-2 focus:ring-vermilion/70"
-          />
-          <button type="button" className="btn-accent mt-3 w-full" onClick={sendReply}>
-            {copied ? <><Check size={16} /> Copied — send it to Aru</> : <><Send size={16} /> Send my reply</>}
-          </button>
-        </motion.div>
-      )}
-
-      <button
-        type="button" disabled={found < 12} onClick={() => setThirteenth(true)}
-        className={`mt-4 w-full rounded-[24px] border p-4 text-left transition active:scale-[0.98] ${
-          found >= 12 ? 'border-gold/60 bg-gold/15' : 'border-paper/14 bg-coal/70 opacity-80'
-        }`}
-      >
-        <p className="flex items-center gap-2 font-display text-xl font-semibold">
-          <Heart size={17} className={found >= 12 ? 'fill-gold text-gold' : 'text-paper/40'} />
-          The 13th Page {found >= 12 ? 'is open' : 'is locked'}
-        </p>
-        <p className="mt-1 text-[13.5px] text-paper/70">
-          {found >= 12 ? 'All 12 hidden hearts found. Tap to open the secret page.' : `Find the hidden hearts to unlock it — ${found}/12 so far.`}
-        </p>
-      </button>
-
-      <button type="button" className="btn-line mt-4 w-full" onClick={() => { reset(); go(0); }}>
-        <RotateCcw size={16} /> Replay the film
-      </button>
-
-      <AnimatePresence>
-        {orb !== null && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] grid place-items-center bg-black/75 p-5 backdrop-blur-md"
-            onClick={() => setOrb(null)}
-          >
-            <motion.figure
-              initial={{ scale: 0.88, y: 34, rotate: -2 }} animate={{ scale: 1, y: 0, rotate: 0 }} exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 22 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[400px] rounded-[22px] bg-[#fdfaf4] p-3 pb-5 text-[#33261c] shadow-[0_40px_80px_-24px_rgba(0,0,0,.8)]"
-            >
-              {imgs[ORBS[orb].img]
-                ? <img src={imgs[ORBS[orb].img]} alt={ORBS[orb].title} className="max-h-[52dvh] w-full rounded-[16px] object-cover" />
-                : <div className="h-64 animate-pulse rounded-[16px] bg-cream" />}
-              <figcaption className="px-2 pt-3 text-center">
-                <p className="font-display text-lg font-semibold">{ORBS[orb].title}</p>
-                <p className="font-hand text-[22px] leading-snug text-[#6b4a35]">{ORBS[orb].line}</p>
-              </figcaption>
-            </motion.figure>
+    <>
+      <SceneHead
+        kicker="From 2022 · Shantinagar evenings" kickerColor="#ffd98a"
+        title="Every Lane Became Ours" titleColor="#fff3da"
+        sub={riding
+          ? 'A blue motorcycle, evening air, and nowhere in particular to be. Hold on behind him — Shantinagar will rush past.'
+          : 'College More, 6 pm; she is waiting by the bus-stop sign. And me? Running late, as usual…'}
+        subColor="#cfd2ff"
+      />
+      <div className={`stage ride-stage ${arrived ? 'arrived' : ''} ${riding ? 'riding-on' : ''}`} ref={stageRef}>
+        <Img k="img-e77c332be0afecdb.webp" className="ride-bg" alt="" />
+        <div className="ride-far" aria-hidden="true" style={{ transform: `translateX(${-ride * 0.22 * 4}px)` }} />
+        <div className="lamps" aria-hidden="true" style={{ transform: `translateX(${-ride * 0.85 * 4}px)` }} />
+        <div className="road" aria-hidden="true"><i style={{ transform: `translateX(${-ride * 2.2 * 4}px)` }} /></div>
+        {!riding && (
+          <>
+            <Char who="meera" expr={step >= 3 ? 'laugh' : 'pout'} className="pickup-meera" />
+            <div className={`pickup-bike ${arrived ? 'arrived' : ''}`} aria-hidden="true">
+              <Img k={ART.bike} className="bike-img" alt="Arjun’s blue motorcycle" />
+              <Char who="arjun" expr="shy" className="pickup-aru" />
+            </div>
+          </>
+        )}
+        {riding && (
+          <motion.div className={`ride-bike ${holding ? 'riding' : ''}`} aria-hidden="true"
+            initial={{ x: -140, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 70, damping: 16 }}>
+            <Img k={ART.bikeRide} className="bike-img" alt="Arjun and Meera riding the blue motorcycle" />
           </motion.div>
         )}
-        {thirteenth && <ThirteenthPage onClose={() => setThirteenth(false)} />}
+        {STOPS.map((s, i) => (
+          <span key={s.label} className={`stop-marker ${ride >= s.at ? 'hit' : ''}`}
+            style={{ left: `${26 + i * 29}%` }}>{s.label}</span>
+        ))}
+        <div className="ride-progress"><i style={{ width: `${ride}%` }} /></div>
+        <HeartFind scene={6} />
+      </div>
+
+      {!riding && (
+        <>
+          <div className="dialogue-stack">
+            {bubbles.map(([who, name, text], i) => (
+              <Bubble key={text} who={who} name={name} history={i < bubbles.length - 1}>{text}</Bubble>
+            ))}
+          </div>
+          <button type="button" className="btn rose pickup-btn" onClick={advance}>
+            {PICKUP[step].btn}
+          </button>
+        </>
+      )}
+
+      {riding && stopIdx === null && (
+        <button
+          type="button" className="throttle" disabled={finishedRide}
+          aria-label="Press and hold to ride"
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); startHold(); }}
+          onPointerUp={stopHold} onPointerCancel={stopHold}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startHold(); }}
+          onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stopHold(); }}
+        >
+          <span className="throttle-ring"><i style={{ width: `${ride}%` }} /></span>
+          <span>{finishedRide ? 'We made it ♥' : 'Press & hold · RIDE'}</span>
+        </button>
+      )}
+
+      <AnimatePresence>
+        {stopIdx !== null && (
+          <motion.div className="stop-card"
+            initial={{ opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16 }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
+            <b>{STOPS[stopIdx].title}</b>
+            <p>{stopCount >= STOPS[stopIdx].need ? STOPS[stopIdx].doneText : STOPS[stopIdx].text}</p>
+            {STOPS[stopIdx].need > 1 && <span className="stop-count">{stopCount} / {STOPS[stopIdx].need}</span>}
+            {stopCount >= STOPS[stopIdx].need ? (
+              <button type="button" className="btn" onClick={rideOn}>Ride on →</button>
+            ) : (
+              <button type="button" className="btn rose" onClick={stopAction}>{STOPS[stopIdx].action}</button>
+            )}
+          </motion.div>
+        )}
       </AnimatePresence>
-    </SceneFrame>
+      <Thought show={finishedRide}>
+        We rarely had a destination. With her behind me, every lane in Shantinagar felt like one.
+      </Thought>
+    </>
+  );
+}
+
+/* ── 8 · Fights ───────────────────────────────────────────────── */
+export function Fights() {
+  const { setProgress, unlock, setHint } = useFilm();
+  const [taps, setTaps] = useState(0);
+  const [cheek, setCheek] = useState(false);
+  const [done, setDone] = useState(false);
+  const stageRef = useRef(null);
+  const lines = [
+    ['her', 'Mimi', 'Don’t talk to me. Talk to your sketchbook.'],
+    ['me', 'Aru', 'Okay, sorry… I should have called. Will you soften a little?'],
+    ['her', 'Mimi', 'Steamed momos. Then I might think about it.'],
+  ];
+  const tap = () => {
+    if (taps >= 3) return;
+    const n = taps + 1;
+    setTaps(n);
+    setProgress(7, [0, 0.33, 0.67, 0.92][n]);
+    AudioFX.sfx('pop');
+    if (n === 3) {
+      popHearts(stageRef.current, 10);
+      AudioFX.sfx('swell');
+      setHint('Now watch my anger-melting technique');
+    }
+  };
+  return (
+    <>
+      <div className={`split-bg ${taps >= 3 ? 'merged' : ''}`} aria-hidden="true" />
+      <SceneHead
+        kicker="Sulking · Ego · Momos · Making up" kickerColor="#5c2434"
+        title={<>We Fought,<br />We Never Left</>} titleColor="#3d2b33"
+      />
+      <div className="stage" ref={stageRef}>
+        <Char who="arjun" expr={taps >= 3 ? 'laugh' : taps >= 2 ? 'shy' : 'serious'}
+          style={{ left: taps >= 3 ? '20%' : '8%', bottom: '14%', width: 96, transition: 'left 1s' }} />
+        <Char who="meera" expr={taps >= 3 ? 'laugh' : 'pout'} className={taps === 1 ? 'shake' : ''}
+          style={{ right: taps >= 3 ? '20%' : '8%', bottom: '14%', width: 96, transition: 'right 1s' }} />
+        <HeartFind scene={7} />
+      </div>
+      <button type="button" className="btn rose patch-btn" disabled={taps >= 3} onClick={tap}>
+        {taps >= 3 ? 'Made up ♥' : `Let him make up · ${taps} / 3`}
+      </button>
+      <div className="dialogue-stack">
+        {lines.slice(0, taps).map(([who, name, text], i) => (
+          <Bubble key={text} who={who} name={name} history={i < taps - 1}>{text}</Bubble>
+        ))}
+      </div>
+      {taps >= 3 && (
+        <div className="beat-zone fight-beats">
+          <motion.button type="button" className="beat-card wide"
+            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+            onClick={() => {
+              if (cheek) return;
+              setCheek(true);
+              setProgress(7, 0.96);
+              AudioFX.sfx('pop'); navigator.vibrate?.(25);
+              popHearts(stageRef.current, 6);
+              setTimeout(() => {
+                setDone(true);
+                AudioFX.sfx('chime');
+                popHearts(stageRef.current, 10);
+                unlock(7);
+              }, 750);
+            }}>
+            <Img k="img-f2e80d07692d62f9.webp" alt="Arjun squeezing Meera’s cheeks, both laughing" />
+            <b>My anger-melting technique</b>
+            <span className="beat-line">
+              {cheek ? '“Aru! …Fine. The anger is gone.”'
+                : <>The moment Aru squeezes those cheeks, the anger melts. <em>Tap to melt the anger!</em></>}
+            </span>
+          </motion.button>
+          {done && (
+            <motion.div className="beat-card wide forehead-card"
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
+              <Img k="img-39f06d2aab6091f0.webp" alt="Arjun kissing Meera’s forehead" />
+              <span className="forehead-line">After a thousand small storms, we will still choose each other.</span>
+            </motion.div>
+          )}
+        </div>
+      )}
+      <Thought show={done}>
+        Our friends used to laugh — “Your fights just mean momos again tomorrow.” They were right. And Mimi? The moment the anger melts, that smile is back.
+      </Thought>
+    </>
+  );
+}
+
+/* ── 9 · Sulk Call ────────────────────────────────────────────── */
+export function SulkCall() {
+  const { setProgress, unlock, setHint } = useFilm();
+  const [state, setState] = useState('idle'); // idle|dialing|talking|ended
+  const [status, setStatus] = useState('You’re angry, and yet…');
+  const [rag, setRag] = useState(88);
+  const [log, setLog] = useState([]);
+  const [choices, setChoices] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [beats, setBeats] = useState({ teasing: false, tongue: false, vcall: false });
+  const [vline, setVline] = useState(0);
+  const stageRef = useRef(null);
+  const timers = useRef([]);
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  useEffect(() => () => { timers.current.forEach(clearTimeout); AudioFX.duck(false); }, []);
+  useEffect(() => {
+    if (state !== 'talking') return;
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [state]);
+
+  const add = (who, text) => setLog((l) => [...l, [who, text]]);
+  const dial = () => {
+    timers.current.forEach(clearTimeout);
+    setLog([]); setChoices(false); setSeconds(0); setRag(88);
+    setState('dialing');
+    setStatus('Calling… ringing');
+    setHint('Ringing… let Aru pick up');
+    setProgress(8, 0.12);
+    AudioFX.sfx('ringback');
+    later(() => AudioFX.sfx('ringback'), 2200);
+    later(() => {
+      setState('talking');
+      setStatus('Aru picked up · on the call');
+      AudioFX.sfx('connect');
+      AudioFX.duck(true);
+      navigator.vibrate?.(35);
+      setProgress(8, 0.25);
+      later(() => add('her', 'Hello.'), 700);
+      later(() => add('me', 'Hello…'), 1750);
+      later(() => {
+        add('her', 'So. Dinner. Done or not?');
+        setChoices(true);
+        setHint('What will Aru say — yes, or no?');
+      }, 2850);
+    }, 4350);
+  };
+  const answer = (yes) => {
+    if (!choices) return;
+    setChoices(false);
+    add('me', yes ? 'Yes' : 'No');
+    setProgress(8, 0.5);
+    let t = 1100;
+    if (yes) {
+      later(() => { add('her', 'Good. That is all I called to check.'); setRag(44); }, t);
+    } else {
+      later(() => { add('her', 'Then eat first.'); setRag(66); }, t); t += 1150;
+      later(() => add('me', 'Mm. I will.'), t); t += 1150;
+      later(() => { add('her', 'I mean it — eat, then sulk.'); setRag(40); }, t);
+    }
+    t += 1200;
+    later(() => add('me', 'Hmm.'), t); t += 1200;
+    later(() => { add('her', 'Fine. Hanging up now.'); setRag(22); }, t); t += 1250;
+    later(() => {
+      setState('ended');
+      setStatus('Call ended');
+      AudioFX.sfx('endcall');
+      AudioFX.duck(false);
+      popHearts(stageRef.current, 7);
+      setProgress(8, 0.93);
+      setHint('Call over — now the teasing album');
+    }, t);
+  };
+  const beat = (key) => {
+    if (beats[key]) return;
+    const next = { ...beats, [key]: true };
+    setBeats(next);
+    popHearts(stageRef.current, 4);
+    const done = Object.values(next).filter(Boolean).length;
+    setProgress(8, 0.93 + done * 0.02);
+    if (done === 3) {
+      popHearts(stageRef.current, 8);
+      AudioFX.sfx('chime');
+      unlock(8);
+    } else setHint(`${3 - done} more in the teasing album`);
+  };
+  const vlines = [
+    'Video-call mischief — the filter turned us both into chipmunks!',
+    'Shake all you like — the filter stays, and so does the laugh.',
+    '“Shake your head to return to normal” — normal was never the plan!',
+    'Chipmunk cheeks, and still the best call of the day.',
+  ];
+  const mm = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+  return (
+    <>
+      <SceneHead
+        kicker="An evening of sulking · You are angry" kickerColor="#ffd98a"
+        title="Angry — Yet You Called" titleColor="#fff3da"
+        sub="Two days of silence over a missed bus-stop hello. And still, that evening, you picked up the phone — to call Aru."
+        subColor="#f3d9c8"
+      />
+      <div className="stage rag-stage" ref={stageRef}>
+        <div className={`call-card ${state === 'ended' ? 'ended' : ''}`}>
+          <div className="call-head">
+            <Char who="arjun" expr={state === 'ended' ? 'laugh' : state === 'talking' ? 'soft' : 'shy'}
+              className="call-char" style={{ width: 64 }} />
+            <span className="call-who"><b>Aru</b><small>{status}</small></span>
+            {state === 'talking' && <span className="call-timer">{mm}</span>}
+          </div>
+          <div className="rage-meter" aria-label="Anger melting into care">
+            <span>Anger</span>
+            <div className="rage-track">
+              <i style={{ width: `${rag}%` }} />
+              <b style={{ left: `${rag}%` }}>♥</b>
+            </div>
+            <span>Care</span>
+          </div>
+          <div className="call-log">
+            {log.map(([who, text], i) => (
+              <Bubble key={i} who={who} name={who === 'her' ? 'Mimi' : 'Aru'}
+                history={i < log.length - 1}>
+                {text}
+              </Bubble>
+            ))}
+          </div>
+          {state === 'idle' && (
+            <button type="button" className="btn teal call-dial" onClick={dial}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" /></svg>
+              Call Aru
+            </button>
+          )}
+          {choices && (
+            <div className="call-choices">
+              <button type="button" className="btn teal" onClick={() => answer(true)}>Yes</button>
+              <button type="button" className="btn rose" onClick={() => answer(false)}>No</button>
+            </div>
+          )}
+          {state === 'ended' && (
+            <button type="button" className="text-link light call-replay" onClick={dial}>↺ Call again</button>
+          )}
+        </div>
+        <HeartFind scene={8} />
+      </div>
+      <Thought show={state === 'ended'}>
+        There was anger, and no talking — but dinner was dinner, and you had to know.
+      </Thought>
+      {state === 'ended' && (
+        <div className="beat-zone">
+          <p className="beat-title">The Teasing Album<br /><small>Tap the cards, then watch the video call</small></p>
+          <div className="beat-row">
+            <button type="button" className={`beat-card ${beats.teasing ? 'seen' : ''}`} onClick={() => beat('teasing')}>
+              <Img k="img-070c63f0724a8aeb.webp" alt="Teasing pout selfie of Arjun and Meera" />
+              <b>Teasing</b>
+              {beats.teasing && <span className="beat-line">“Aru, stop copying my pout.” “It looks better on me.” “It does not.”</span>}
+            </button>
+            <button type="button" className={`beat-card ${beats.tongue ? 'seen' : ''}`} onClick={() => beat('tongue')}>
+              <Img k="img-a23c98f179332a9d.webp" alt="Meera tongue-out under pandal lights, Arjun beside her" />
+              <b>Champion Teaser</b>
+              {beats.tongue && <span className="beat-line">That tongue-out grin — staying mad at Mimi should be illegal.</span>}
+            </button>
+          </div>
+          <div className="vcall-card">
+            <div className="vcall-head">
+              <span className="vcall-dot" /> Video call · Mimi <span className="vcall-time">10:58 PM</span>
+            </div>
+            <motion.div animate={vline ? { rotate: [0, -3, 3, -2, 0] } : {}} key={vline} transition={{ duration: 0.5 }}>
+              <Img k="img-af8c44a5677a9992.webp" alt="Video call with a fat-cheek filter, both laughing" />
+            </motion.div>
+            <p className="vcall-line">{vlines[vline]}</p>
+            <button type="button" className="btn teal" onClick={() => {
+              setVline(Math.min(3, vline + 1));
+              AudioFX.sfx('pop'); navigator.vibrate?.(30);
+              beat('vcall');
+            }}>
+              Shake your head
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ── 10 · Building a Life ─────────────────────────────────────── */
+const MILESTONES = [
+  [0, 'Night classes and freelance sketches', 'When the hostel slept, my desk lamp stayed on. And one message from her — “Draw your way home.”'],
+  [38, 'The first big break', 'An interview, a long wait, a thumping heart. She heard the news before anyone else.'],
+  [75, 'A desk of my own', 'A steady design job, my own earnings, a train ticket home every month. The waiting started to pay off.'],
+  [100, 'Steady, ready, together', '“Now?” — “Now.” Years of bus rides and late calls had turned into confidence.'],
+];
+export function Career() {
+  const { setProgress, unlock } = useFilm();
+  const [v, setV] = useState(0);
+  const [done, setDone] = useState(false);
+  const stageRef = useRef(null);
+  const timer = useRef(null);
+  const vRef = useRef(0);
+  const downAt = useRef(0);
+  const milestone = [...MILESTONES].reverse().find(([t]) => v >= t);
+  const setBoth = (nv) => {
+    vRef.current = nv; setV(nv); setProgress(9, nv / 100);
+    if (nv >= 100 && !done) {
+      setDone(true);
+      popHearts(stageRef.current, 9);
+      AudioFX.sfx('chime');
+      unlock(9);
+    }
+  };
+  const start = () => {
+    if (done) return;
+    downAt.current = performance.now();
+    clearInterval(timer.current);
+    timer.current = setInterval(() => setBoth(Math.min(100, vRef.current + 1.5)), 55);
+  };
+  const stop = () => {
+    clearInterval(timer.current);
+    if (!done && performance.now() - downAt.current < 220) setBoth(Math.min(100, vRef.current + 6));
+  };
+  useEffect(() => () => clearInterval(timer.current), []);
+  return (
+    <>
+      <SceneHead
+        kicker="Time · Distance · Waiting" kickerColor="#ffd98a"
+        title={<>Building a Life<br />Worth Coming Home To</>} titleColor="#fff3da"
+        sub="A design course in the city, a long bus ride between us, and a promise to make the waiting worth it."
+        subColor="#e8e2ff"
+      />
+      <div className={`stage career-stage ${v >= 75 ? 'morning' : ''}`} ref={stageRef}>
+        <div className="career-window" aria-hidden="true">
+          <span className="moon" /><span className="sunrise" />
+        </div>
+        <div className="desk" aria-hidden="true"><span className="laptop" /><span className="mug" /></div>
+        <Char who="arjun" expr={done ? 'smile' : 'serious'} outfit="shirt"
+          style={{ left: '12%', bottom: '10%', width: 92 }} />
+        <Char who="meera" expr={done ? 'laugh' : 'soft'}
+          style={{ right: '10%', bottom: '10%', width: 92, opacity: v >= 60 ? 1 : 0, transition: 'opacity 1s' }} />
+        <div className="career-progress"><i style={{ width: `${v}%` }} /></div>
+        <HeartFind scene={9} />
+      </div>
+      <button
+        type="button" className="throttle career-btn" disabled={done}
+        aria-label="Press and hold to move time forward"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); start(); }}
+        onPointerUp={stop} onPointerCancel={stop}
+        onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(); }}
+        onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop(); }}
+      >
+        <span className="throttle-ring"><i style={{ width: `${v}%` }} /></span>
+        <span>{done ? 'We made it ♥' : 'Press & hold · Move time forward'}</span>
+      </button>
+      <AnimatePresence mode="wait">
+        <motion.div key={milestone[1]} className="milestone flow-card"
+          initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10 }} transition={{ type: 'spring', stiffness: 220, damping: 26 }}>
+          <b>{milestone[1]}</b>
+          <p>{milestone[2]}</p>
+        </motion.div>
+      </AnimatePresence>
+    </>
+  );
+}
+
+/* ── 11 · Personal Cameraman ──────────────────────────────────── */
+export function Cameraman() {
+  const { setProgress, unlock, setHint } = useFilm();
+  const [shot, setShot] = useState(0);
+  const [taken, setTaken] = useState(false);
+  const [flash, setFlash] = useState(0);
+  const [done, setDone] = useState(false);
+  const stageRef = useRef(null);
+  const cur = CAM_SHOTS[shot];
+  const shoot = () => {
+    if (taken) return;
+    setFlash((f) => f + 1);
+    AudioFX.sfx('shutter'); navigator.vibrate?.(25);
+    setTimeout(() => {
+      setTaken(true);
+      setProgress(10, ((shot + 1) / 3) * 0.92);
+      popHearts(stageRef.current, 5);
+      if (shot < 2) setHint('How did that frame turn out? Next shot');
+      else setTimeout(() => {
+        setDone(true);
+        popHearts(stageRef.current, 10);
+        AudioFX.sfx('chime');
+        unlock(10);
+      }, 650);
+    }, 240);
+  };
+  const nextShot = () => { setShot(shot + 1); setTaken(false); AudioFX.sfx('pop'); };
+  return (
+    <>
+      <SceneHead
+        kicker="Me behind the camera, you in the frame" kickerColor="#ffd98a"
+        title="Personal Cameraman" titleColor="#fff3da"
+        sub="Three favourite frames of Mimi, shot by her personal cameraman. Try the shutter."
+        subColor="#f3d9c8"
+      />
+      <div className="stage cam-stage" ref={stageRef}>
+        <AnimatePresence mode="wait">
+          <motion.div key={`${shot}-${taken}`} className="cam-frame"
+            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
+            <Img
+              k={taken ? cur.photo : cur.shoot}
+              className={taken ? 'cam-photo' : 'cam-shoot'}
+              style={taken && cur.photoPos ? { objectPosition: cur.photoPos } : undefined}
+              alt={taken ? cur.photoAlt : cur.shootAlt}
+            />
+          </motion.div>
+        </AnimatePresence>
+        <div className={`viewfinder ${taken ? 'off' : ''}`} aria-hidden="true">
+          <span className="vf-corner tl" /><span className="vf-corner tr" />
+          <span className="vf-corner bl" /><span className="vf-corner br" />
+          <span className="vf-focus" />
+          <span className="vf-rec">● SHOOT</span>
+          <span className="vf-count">Shot {shot + 1} / 3</span>
+        </div>
+        {flash > 0 && <motion.div key={flash} className="cam-flash"
+          initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.45 }} />}
+        {taken && shot < 2 && (
+          <button type="button" aria-label="Next shot" onClick={nextShot}
+            style={{ position: 'absolute', inset: 0, background: 'transparent', border: 'none', zIndex: 5 }} />
+        )}
+        <HeartFind scene={10} />
+      </div>
+      <p className="cam-caption">{taken ? cur.post : cur.pre}</p>
+      <div className="cam-controls">
+        {!taken && (
+          <button type="button" className="shutter-btn" aria-label="Press the shutter" onClick={shoot} />
+        )}
+        {taken && shot < 2 && (
+          <button type="button" className="btn cam-next" onClick={nextShot}>Next shot →</button>
+        )}
+      </div>
+      <Thought show={done}>
+        Whosever hands hold the camera, Mimi is always in the frame.
+      </Thought>
+    </>
+  );
+}
+
+/* ── 12 · Finale ──────────────────────────────────────────────── */
+function useCountUp(target, run) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    const t0 = performance.now();
+    let raf;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 1500);
+      setV(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, run]);
+  return v;
+}
+
+function StarPage() {
+  const canvasRef = useRef(null);
+  const trail = useRef([]);
+  const [replay, setReplay] = useState(0);
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    cv.width = Math.max(300, r.width * 2);
+    cv.height = Math.max(200, r.height * 2);
+    const ctx = cv.getContext('2d');
+    const W = cv.width; const H = cv.height;
+    let seed = 42;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const stars = Array.from({ length: 80 }, () => [rnd() * W, rnd() * H, 1 + rnd() * 2.4]);
+    const letter = (pts) => pts.map(([x, y]) => [x * W, y * H]);
+    const A = letter([[0.08, 0.78], [0.17, 0.22], [0.26, 0.78], [0.125, 0.55], [0.215, 0.55]]);
+    const M = letter([[0.74, 0.78], [0.74, 0.22], [0.83, 0.52], [0.92, 0.22], [0.92, 0.78]]);
+    const heart = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = (i / 60) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      heart.push([W * 0.5 + x * W * 0.011, H * 0.52 - y * H * 0.02]);
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf; const t0 = performance.now();
+    const drawPath = (pts, upto, color) => {
+      if (upto <= 0) return;
+      ctx.strokeStyle = color; ctx.lineWidth = 3;
+      ctx.shadowColor = color; ctx.shadowBlur = 14;
+      ctx.beginPath();
+      const n = Math.max(2, Math.floor(pts.length * upto));
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < n; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+      ctx.fillStyle = '#fff8ec';
+      pts.forEach(([x, y], i) => {
+        if (i < n) { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+      });
+      ctx.shadowBlur = 0;
+    };
+    const frame = (now) => {
+      const p = reduced ? 1 : Math.min(1, (now - t0) / 2600);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,248,236,.85)';
+      stars.forEach(([x, y, s]) => { ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill(); });
+      drawPath(A, Math.min(1, p / 0.36), '#ffd98a');
+      drawPath(heart, Math.max(0, Math.min(1, (p - 0.3) / 0.42)), '#ff8fab');
+      drawPath(M, Math.max(0, Math.min(1, (p - 0.66) / 0.34)), '#ffd98a');
+      const nowMs = performance.now();
+      trail.current = trail.current.filter((pt) => nowMs - pt.t < 1700);
+      trail.current.forEach((pt) => {
+        ctx.fillStyle = `rgba(255,143,171,${1 - (nowMs - pt.t) / 1700})`;
+        ctx.font = '26px sans-serif';
+        ctx.fillText('♥', pt.x, pt.y);
+      });
+      if (p < 1 || trail.current.length) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [replay]);
+  return (
+    <div className="thirteenth">
+      <p className="thirteenth-kicker">Secret prize · 12/12 hearts</p>
+      <h3>The 13th Page</h3>
+      <canvas
+        ref={canvasRef} className="star-canvas" style={{ touchAction: 'none' }}
+        aria-label="A and M joined by a heart of stars. Drag to draw a heart of light."
+        onPointerMove={(e) => {
+          if (!e.buttons) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          trail.current.push({
+            x: ((e.clientX - r.left) / r.width) * e.currentTarget.width,
+            y: ((e.clientY - r.top) / r.height) * e.currentTarget.height,
+            t: performance.now(),
+          });
+          if (trail.current.length > 140) trail.current.shift();
+          setReplay((v) => v); // keep canvas animating via rAF loop restart below
+        }}
+      />
+      <p className="thirteenth-text">
+        This page is still blank. Because the next story has not been written yet — we will write it together.
+      </p>
+      <p className="thirteenth-hint">Drag your finger to draw a heart of light across the stars</p>
+      <button type="button" className="btn ghost thirteenth-replay"
+        onClick={() => { AudioFX.sfx('chime'); setReplay(replay + 1); }}>
+        Join the stars again
+      </button>
+      <p className="thirteenth-seal">✦ We will open this page again on 14 February 2032. ✦</p>
+    </div>
+  );
+}
+
+export function Finale() {
+  const hearts = useFilm((s) => s.hearts);
+  const [orb, setOrb] = useState(null);
+  const [opened, setOpened] = useState([]);
+  const [letter, setLetter] = useState(false);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [reply, setReply] = useState('Aru, I watched the film…');
+  const [status, setStatus] = useState('');
+  const stageRef = useRef(null);
+  const found = heartsFound(hearts);
+  const daysHi = useMemo(() => Math.floor((Date.now() - new Date('2020-03-03T20:17:00')) / 86400000), []);
+  const daysYes = useMemo(() => Math.floor((Date.now() - new Date('2022-02-14T17:45:00')) / 86400000), []);
+  const cHi = useCountUp(daysHi, true);
+  const cYes = useCountUp(daysYes, true);
+  const bokeh = useMemo(
+    () => Array.from({ length: 20 }, (_, i) => ({
+      left: `${(i * 47) % 96}%`, top: `${(i * 31) % 88}%`,
+      size: 14 + ((i * 13) % 46), delay: `${(i % 7) * 0.7}s`,
+    })), []);
+
+  const copyReply = async () => {
+    if (!reply.trim()) { setStatus('Write something first.'); return; }
+    try {
+      await navigator.clipboard.writeText(reply);
+      setStatus('Copied — now send it to Aru');
+    } catch { setStatus('Select the text, copy it, and send it to Aru.'); }
+  };
+  const sendReply = async () => {
+    if (!reply.trim()) { setStatus('Write something first.'); return; }
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: reply });
+        setStatus('Sent ♥ Now wait for Aru’s reply.');
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          setStatus('Not sent — try again whenever you like, or copy it instead.');
+          return;
+        }
+      }
+    }
+    copyReply();
+  };
+
+  return (
+    <>
+      <div className="stars" aria-hidden="true" />
+      <div className="bokeh" aria-hidden="true">
+        {bokeh.map((b, i) => (
+          <i key={i} style={{ left: b.left, top: b.top, width: b.size, height: b.size, animationDelay: b.delay }} />
+        ))}
+      </div>
+      <SceneHead
+        kicker="14 February 2027 · The Library Terrace" kickerColor="#ffd98a"
+        title={<>Happy 5th Anniversary,<br />Mimi</>} titleColor="#fff3da"
+      />
+      <div className="stage finale-stage" ref={stageRef}>
+        <Img k="img-bec051aae2fb1fc5.jpg" className="anime-poster" alt="Arjun and Meera on the night bridge" />
+        <div className="rooftop finale-roof" aria-hidden="true" />
+        <Char who="arjun" expr="smile" className="bob" style={{ left: '16%', bottom: '6%', width: 88 }} />
+        <Char who="meera" expr="laugh" className="bob" style={{ right: '16%', bottom: '6%', width: 88, animationDelay: '.6s' }} />
+        <div className="orbs">
+          {ORBS.map((o, i) => (
+            <motion.button
+              key={o.label} type="button"
+              className={`orb ${opened.includes(i) ? 'opened' : ''}`}
+              style={{ left: `${o.xy[0]}%`, top: `${o.xy[1]}%`, animationDelay: `${i * 0.45}s` }}
+              aria-label={`Memory: ${o.label}`}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => {
+                setOrb(o);
+                if (!opened.includes(i)) setOpened([...opened, i]);
+                AudioFX.sfx('sparkle');
+              }}
+            >
+              <Img k={o.img} alt="" style={o.pos ? { objectPosition: o.pos } : undefined} />
+              <span>{o.label}</span>
+            </motion.button>
+          ))}
+        </div>
+        <HeartFind scene={11} />
+      </div>
+
+      <div className="day-counters">
+        <div className="day-card">
+          <b>{cHi.toLocaleString('en-IN')}</b>
+          <span>days since that first Hi<br />3 March 2020</span>
+        </div>
+        <div className="day-card">
+          <b>{cYes.toLocaleString('en-IN')}</b>
+          <span>days since that “yes”<br />14 February 2022</span>
+        </div>
+      </div>
+      <p className="hearts-found">
+        {found >= 12
+          ? '♥ 12/12 — every heart found, Mimi! The secret page is open ↓'
+          : `Find the hidden hearts to unlock a secret (${found}/12)`}
+      </p>
+
+      {!letter && (
+        <button type="button" className="btn letter-open" onClick={() => {
+          setLetter(true);
+          AudioFX.sfx('chime'); AudioFX.sfx('swell');
+          setTimeout(() => popHearts(stageRef.current, 12), 2100);
+        }}>
+          Open the letter
+        </button>
+      )}
+      {letter && (
+        <motion.div className="letter show" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+          {[
+            'Dear Mimi,',
+            'It began on 3 March 2020, at 8:17 pm, with a sketchbook I had borrowed for one day and kept for a month. Then the bookshop lane, the Holi ground, a foggy riverside wait, a paper windmill — and on 14 February 2022, down on one knee by the lake bench, a rose in my hand — your smiling “yes”.',
+            'Today, five years. Every lane in Shantinagar, every bus-stop wait, every shared jhalmuri knows our story. I will not promise there will be no sulks — melting yours is my job, and honestly my favourite one. I promise this: I will always come back, call first, and make up, every single time.',
+            'I have known you for seven years and loved you for five, Mimi. The rest of the sketchbook… is ours to fill.',
+          ].map((p, i) => (
+            <motion.p key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + i * 0.35 }}>{p}</motion.p>
+          ))}
+          <motion.p className="closing-line" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 + 4 * 0.35 }}>
+            Mimi, from a borrowed sketchbook to this terrace — every day, I would borrow my way back to you. Happy 5 years. — Your Aru
+          </motion.p>
+        </motion.div>
+      )}
+
+      {found >= 12 && <StarPage />}
+
+      {letter && (
+        <>
+          <div className="reply-zone">
+            <button type="button" className="btn rose reply-open" aria-expanded={replyOpen}
+              onClick={() => setReplyOpen(!replyOpen)}>
+              My reply
+            </button>
+            {replyOpen && (
+              <motion.div className="reply-box show" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <label htmlFor="replyText">Want to say something to Aru?</label>
+                <textarea id="replyText" rows={4} maxLength={1000} value={reply}
+                  onChange={(e) => setReply(e.target.value)} />
+                <p className="reply-note">
+                  When you send it, your phone’s share options will open — choose from there and send it to Aru yourself.
+                </p>
+                <div className="reply-actions">
+                  <button type="button" className="btn" onClick={sendReply}>Send</button>
+                  <button type="button" className="btn ghost" onClick={copyReply}>Copy</button>
+                </div>
+                <p className="reply-status" aria-live="polite">{status}</p>
+              </motion.div>
+            )}
+          </div>
+          <button type="button" className="btn ghost replay" onClick={() => window.location.reload()}>
+            ↺ Watch again from the start
+          </button>
+        </>
+      )}
+
+      <AnimatePresence>
+        {orb && (
+          <motion.div className="modal show" role="dialog" aria-modal="true" aria-label={orb.title}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setOrb(null)}>
+            <motion.div className="modal-card"
+              initial={{ y: 50, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 40, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}>
+              <Img k={orb.img} className="modal-art" alt={orb.title}
+                style={orb.pos ? { objectPosition: orb.pos } : undefined} />
+              <h3>{orb.title}</h3>
+              <p>{orb.text}</p>
+              <button type="button" className="btn" onClick={() => setOrb(null)}>Close</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

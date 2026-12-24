@@ -6,7 +6,7 @@
 
 ### A cinematic anniversary film you *play*, not scroll.
 
-**12 touch-driven scenes · hidden hearts · a secret 13th page · a real-time 3D constellation finale**
+**12 touch-driven scenes · hidden hearts · a secret 13th page · persistent real-time 3D depth**
 
 [![Live Demo](https://img.shields.io/badge/▶_LIVE_DEMO-anniversery--react--project.vercel.app-f43f5e?style=for-the-badge)](https://anniversery-react-project.vercel.app)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
@@ -31,10 +31,10 @@
 | | |
 |---|---|
 | 🎬 **A film, not a page** | Every scene demands a touch: hold to rewind time, drag a spotlight through a crowd, scratch a confession card, press a camera shutter. |
-| 🌌 **Real 3D finale** | React Three Fiber renders a beating heart-constellation of 220 points, nine floating memory-orbs with photo textures, starfield, sparkles and **bloom post-processing**. |
-| 🫧 **Shader backdrop** | A custom GLSL aurora gradient runs behind the whole film — no video, no image, pure math. |
+| 🌌 **Persistent 3D depth** | One React Three Fiber canvas lives inside the phone frame for the whole film: a beating particle heart-constellation + sparkle field that re-colours and re-frames per scene, peaking in the finale — never covering the story. |
+| 🎨 **Hand-painted colour script** | Every scene has its own gradient world — dusk terrace, warm paper, lake-park gold, Puja night, rain indigo, confession morning — with film grain, parallax layers and 3D-render character cutouts. |
 | 🎼 **Generative audio** | The score and every SFX are synthesised live with the WebAudio API. Zero audio files. |
-| 💎 **Cinema-dark glass UI** | Design system built with the [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) approach: *Modern Dark (Cinema Mobile)* + *Glassmorphism*, Fraunces display serif over Inter. |
+| 💎 **Design system** | Baloo 2 display + Nunito body, gold/rose/teal tokens, ghost dock that fades while you interact, film-strip chapters, hidden hearts — polished with the [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) approach. |
 | ⚡ **Performance-minded** | Manual chunk splitting (React / Motion / Three), lazy 3D scenes, lazy image-data chunks, capped device-pixel-ratio, reduced-motion support. |
 
 ## 🎞️ The twelve scenes
@@ -52,7 +52,7 @@
 | 9 | The Sulk Call | She calls, angry — answer her |
 | 10 | Tomorrow | Hold to move time forward |
 | 11 | Personal Cameraman | Press the shutter, 3 shots |
-| 12 | Finale | 3D memory orbs, the letter, your reply |
+| 12 | Finale | Memory orbs, day counters, the letter, your reply |
 | 🔒 | The 13th Page | Collect all 12 hidden hearts to unlock |
 
 ## 🧠 Tech stack — and where each piece shines
@@ -61,14 +61,10 @@
 |---|---|
 | **React 19 + JavaScript (JSX)** | Component-per-scene architecture, Zustand store, hooks |
 | **Vite 7** | Instant dev server, manual chunk splitting, lazy routes of art |
-| **Tailwind CSS 3** | Design tokens (ink/rose/gold/lilac), glass utilities, custom keyframes |
-| **Framer Motion 12** | Direction-aware scene transitions, spring chat bubbles, layout-animated progress rail, gesture feedback |
-| **Three.js + React Three Fiber + drei** | GLSL aurora shader, sparkles, starfield, floating photo orbs, heart constellation, pointer-parallax rig |
-| **@react-three/postprocessing** | Bloom + vignette for the cinematic finale glow |
-| **GSAP** | Staggered handwriting reveal of the finale letter |
+| **Tailwind CSS 3** | Design tokens (ink/paper/gold/rose/teal) + the film's hand-tuned scene stylesheet |
+| **Framer Motion 12** | Direction-aware spring scene transitions, chat bubbles, polaroid/stop-card/modal springs, letter stagger |
+| **Three.js + React Three Fiber + drei** | Persistent in-frame 3D depth: beating particle heart-constellation, sparkles, pointer parallax, per-scene tint |
 | **Zustand** | Film state — scene, unlocks, hearts, persistence — without prop drilling |
-| **Lucide** | Crisp icon system |
-| **canvas-confetti** | The yes-moment and finale celebrations |
 | **WebAudio API** | Generative score + SFX through a compressor (phone-speaker safe) |
 | **Vercel** | Git-linked production deploys, serverless OG-image endpoint |
 
@@ -81,19 +77,18 @@
 
 ```
 src/
-├── App.jsx                 # Shell: persistent 3D stage, chrome, spring scene transitions
-├── components/ui.jsx       # Editorial design system: full-bleed frames, dock, chapters, hearts
+├── App.jsx                 # Shell: phone frame, chrome, spring scene transitions, hash resume
+├── components/chrome.jsx   # Topbar, filmstrip, ghost dock, chapters, hearts, characters
 ├── scenes/
 │   ├── ScenesA.jsx         # Prologue → Confession
-│   └── ScenesB.jsx         # City Ride → 3D Finale + secret 13th page
+│   └── ScenesB.jsx         # City Ride → Finale + secret 13th page
 ├── three/
-│   ├── Stage3D.jsx         # Persistent Three.js stage: heart constellation, floating photo planes
-│   └── 
-├── store/useFilm.ts        # Zustand store with persistence
+│   └── Stage3D.jsx         # Persistent Three.js depth: heart constellation + sparkles
+├── store/useFilm.js        # Zustand store with persistence
 ├── lib/
-│   ├── audio.ts            # Generative WebAudio score + SFX
-│   └── images.ts           # Lazy image-data chunks + art direction map
-└── assets/imgdata-*.ts     # AI-generated demo imagery (data URIs, code-split)
+│   ├── audio.js            # Generative WebAudio score + SFX
+│   └── images.js           # Lazy image-data chunks + art direction map
+└── assets/imgdata-*.js     # AI-generated demo imagery (data URIs, code-split)
 api/og.js                   # Serverless Open-Graph preview image
 ```
 
@@ -104,7 +99,7 @@ git clone https://github.com/Pralaykr420/anniversery-react-project.git
 cd anniversery-react-project
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # typecheck + production build
+npm run build      # production build
 ```
 
 No environment variables are required — see [`.env.example`](.env.example).
