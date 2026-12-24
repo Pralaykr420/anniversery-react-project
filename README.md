@@ -10,7 +10,7 @@
 
 [![Live Demo](https://img.shields.io/badge/▶_LIVE_DEMO-anniversery--react--project.vercel.app-f43f5e?style=for-the-badge)](https://anniversery-react-project.vercel.app)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org)
 [![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
@@ -59,7 +59,7 @@
 
 | Technology | What it does here |
 |---|---|
-| **React 19 + TypeScript** | Component-per-scene architecture, typed store, hooks |
+| **React 19 + JavaScript (JSX)** | Component-per-scene architecture, Zustand store, hooks |
 | **Vite 7** | Instant dev server, manual chunk splitting, lazy routes of art |
 | **Tailwind CSS 3** | Design tokens (ink/rose/gold/lilac), glass utilities, custom keyframes |
 | **Framer Motion 12** | Direction-aware scene transitions, spring chat bubbles, layout-animated progress rail, gesture feedback |
@@ -81,14 +81,14 @@
 
 ```
 src/
-├── App.tsx                 # Shell: shader backdrop, chrome, scene transitions
-├── components/ui.tsx       # Glass design system: header, rail, dock, chapters, hearts
+├── App.jsx                 # Shell: persistent 3D stage, chrome, spring scene transitions
+├── components/ui.jsx       # Editorial design system: full-bleed frames, dock, chapters, hearts
 ├── scenes/
-│   ├── ScenesA.tsx         # Prologue → Confession
-│   └── ScenesB.tsx         # City Ride → 3D Finale + secret 13th page
+│   ├── ScenesA.jsx         # Prologue → Confession
+│   └── ScenesB.jsx         # City Ride → 3D Finale + secret 13th page
 ├── three/
-│   ├── Ambient.tsx         # GLSL aurora + sparkles (lazy)
-│   └── FinaleCanvas.tsx    # Orbs, constellation, bloom (lazy)
+│   ├── Stage3D.jsx         # Persistent Three.js stage: heart constellation, floating photo planes
+│   └── 
 ├── store/useFilm.ts        # Zustand store with persistence
 ├── lib/
 │   ├── audio.ts            # Generative WebAudio score + SFX

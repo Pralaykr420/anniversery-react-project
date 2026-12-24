@@ -3,12 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "14 FEBRUARY — a cinematic, interactive anniversary film built with React, TypeScript, Tailwind CSS, Framer Motion and Three.js.",
+  "description": "14 FEBRUARY \u2014 a cinematic, interactive anniversary film built with React, JavaScript, Tailwind CSS, Framer Motion and Three.js.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.4",
@@ -24,15 +23,10 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
-    "@types/canvas-confetti": "^1.9.0",
-    "@types/react": "^19.1.13",
-    "@types/react-dom": "^19.1.9",
-    "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^5.0.2",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.9.2",
     "vite": "^7.1.5"
   }
 }
