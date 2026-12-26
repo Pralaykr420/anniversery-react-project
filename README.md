@@ -1,138 +1,122 @@
 <div align="center">
 
-<img src="https://anniversery-react-project.vercel.app/api/og" alt="14 FEBRUARY — Interactive Anniversary Website" width="860" />
+<img src="https://anniversery-react-project.vercel.app/api/og" alt="THE MUSEUM OF US — a scroll-driven 3D anniversary museum" width="860" />
 
-# 💌 14 FEBRUARY
+# 🏛️ THE MUSEUM OF US
 
-### A cinematic anniversary film you *play*, not scroll.
+### A love story you walk through — twelve rooms, one travelling 3D camera, a secret thirteenth room, and a live guestbook.
 
-**12 touch-driven scenes · hidden hearts · a secret 13th page · persistent real-time 3D depth**
-
-[![Live Demo](https://img.shields.io/badge/▶_LIVE_DEMO-anniversery--react--project.vercel.app-f43f5e?style=for-the-badge)](https://anniversery-react-project.vercel.app)
-[![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org)
-[![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
-[![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev)
-[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
-
-![GitHub stars](https://img.shields.io/github/stars/Pralaykr420/anniversery-react-project?style=flat-square&color=fbbf24)
-![GitHub forks](https://img.shields.io/github/forks/Pralaykr420/anniversery-react-project?style=flat-square&color=fb7185)
-![Last commit](https://img.shields.io/github/last-commit/Pralaykr420/anniversery-react-project?style=flat-square&color=a78bfa)
-![Repo size](https://img.shields.io/github/repo-size/Pralaykr420/anniversery-react-project?style=flat-square&color=38bdf8)
+[![Live](https://img.shields.io/badge/Live-anniversery--react--project.vercel.app-C9A227?style=for-the-badge)](https://anniversery-react-project.vercel.app/)
+![React](https://img.shields.io/badge/React_19-JavaScript-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Three.js](https://img.shields.io/badge/Three.js-R3F_9-000000?style=for-the-badge&logo=threedotjs)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-0055FF?style=for-the-badge&logo=framer)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Express](https://img.shields.io/badge/Express-API-000000?style=for-the-badge&logo=express)
+![MongoDB](https://img.shields.io/badge/MongoDB-ready-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
 </div>
 
 ---
 
-## ✨ Why this project stands out
+## ✨ The concept
 
-| | |
-|---|---|
-| 🎬 **A film, not a page** | Every scene demands a touch: hold to rewind time, drag a spotlight through a crowd, scratch a confession card, press a camera shutter. |
-| 🌌 **Persistent 3D depth** | One React Three Fiber canvas lives inside the phone frame for the whole film: a beating particle heart-constellation + sparkle field that re-colours and re-frames per scene, peaking in the finale — never covering the story. |
-| 🎨 **Hand-painted colour script** | Every scene has its own gradient world — dusk terrace, warm paper, lake-park gold, Puja night, rain indigo, confession morning — with film grain, parallax layers and 3D-render character cutouts. |
-| 🎼 **Generative audio** | The score and every SFX are synthesised live with the WebAudio API. Zero audio files. |
-| 💎 **Design system** | Baloo 2 display + Nunito body, gold/rose/teal tokens, ghost dock that fades while you interact, film-strip chapters, hidden hearts — polished with the [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) approach. |
-| ⚡ **Performance-minded** | Manual chunk splitting (React / Motion / Three), lazy 3D scenes, lazy image-data chunks, capped device-pixel-ratio, reduced-motion support. |
+Most anniversary sites are a page. This one is a **building**.
 
-## 🎞️ The twelve scenes
+**The Museum of Us** is a night museum for a fictional couple, Aru × Mimi. Scrolling is walking: a fixed
+React Three Fiber canvas renders a corridor of twelve glowing room portals, framed photographs floating at
+depth, and a thousand coloured dust motes — and the camera physically travels down that corridor as you
+scroll, the fog melting from each room's palette into the next. In front of the 3D world, twelve
+full-screen chapters hang like exhibits, each with its own accent colour, kinetic typography, parallax
+framed artwork, and a small interaction you play with your thumb.
 
-| # | Scene | Interaction |
-|---|-------|-------------|
-| 1 | Prologue — Before We Rewind | Press & hold: time flies 2027 → 2020 |
-| 2 | The First Message | Tap through the chat, swipe the missed crossings |
-| 3 | The Bench | Drag the distance away |
-| 4 | Seen From Afar | Drag a spotlight through the crowd, find him |
-| 5 | The Jealousy Test | Choose her answer |
-| 6 | 14 February | Scratch-to-reveal confession, then say yes |
-| 7 | The City Is Ours | Take the scolding, hold to ride, pit stops |
-| 8 | Fights | Tap through storm → melt → patch-up |
-| 9 | The Sulk Call | She calls, angry — answer her |
-| 10 | Tomorrow | Hold to move time forward |
-| 11 | Personal Cameraman | Press the shutter, 3 shots |
-| 12 | Finale | Memory orbs, day counters, the letter, your reply |
-| 🔒 | The 13th Page | Collect all 12 hidden hearts to unlock |
+Hidden in every room is a **spark** ✦. Collect all twelve and a thirteenth room — not on any map — opens.
+The final hall holds a **live guestbook** backed by a real API.
 
-## 🧠 Tech stack — and where each piece shines
+## 🗺️ The twelve rooms
 
-| Technology | What it does here |
-|---|---|
-| **React 19 + JavaScript (JSX)** | Component-per-scene architecture, Zustand store, hooks |
-| **Vite 7** | Instant dev server, manual chunk splitting, lazy routes of art |
-| **Tailwind CSS 3** | Design tokens (ink/paper/gold/rose/teal) + the film's hand-tuned scene stylesheet |
-| **Framer Motion 12** | Direction-aware spring scene transitions, chat bubbles, polaroid/stop-card/modal springs, letter stagger |
-| **Three.js + React Three Fiber + drei** | Persistent in-frame 3D depth: beating particle heart-constellation, sparkles, pointer parallax, per-scene tint |
-| **Zustand** | Film state — scene, unlocks, hearts, persistence — without prop drilling |
-| **WebAudio API** | Generative score + SFX through a compressor (phone-speaker safe) |
-| **Vercel** | Git-linked production deploys, serverless OG-image endpoint |
+| # | Room | The exhibit you play with |
+|---|------|---------------------------|
+| 01 | The First Message | Tap the phone to replay the first “hi” exchange |
+| 02 | Missed Crossings | Drag two daily routines until their paths finally meet |
+| 03 | The Bench | Slide two nervous people closer along one bench |
+| 04 | Watching From Afar | Sweep a spotlight across a festival crowd to find her |
+| 05 | A Little Jealousy | Tease him and watch the jealousy meter climb |
+| 06 | The Confession | Try pressing “No”. It dodges. (The “Yes” grows.) |
+| 07 | City Rides | Press-and-hold throttle with speed lines and a km/h readout |
+| 08 | Small Storms | Tap each fight-cloud to clear the weather |
+| 09 | The Sulk Call | Choose his reply to the silent treatment — one works |
+| 10 | Building Tomorrow | Light the windows of the skyline they are building |
+| 11 | The Cameraman | Press the shutter for exactly three frames of her |
+| 12 | The Anniversary Hall | Sign the live guestbook; share the museum |
+| 13 | 🤫 The Secret Room | Opens only for visitors who collected all 12 sparks |
 
-> **Why Vite instead of Next.js?** This is a single-route, fully client-side interactive film.
-> There is nothing to server-render; Vite gives a lighter bundle, faster builds and simpler
-> chunk control, while SEO is handled with complete meta/OG/JSON-LD in `index.html` plus a
-> serverless `/api/og` preview image. Right tool, right job.
+## 🛠️ How it's built
 
-## 🏗️ Architecture
+**Frontend** — scaffolded with `npm create vite@latest` (React + **JavaScript**, no TypeScript):
+
+- **React 19 + Vite 7** — component architecture split into chrome, room sections, interactions and the 3D layer; the corridor is `lazy()`-loaded so the entrance paints before Three.js arrives.
+- **Three.js 0.180 via React Three Fiber 9** — one persistent fixed canvas for the whole journey (no WebGL remounts). Scroll progress lives in a mutable ref read inside `useFrame`, so the camera, fog and palette blending never trigger React re-renders. DPR is capped at 1.6 for phones; particles are a single `points` buffer with vertex colours; photo planes are texture-mapped with brass frames and per-room point lights.
+- **Framer Motion 12** — `useScroll`/`useTransform` parallax on every framed artwork, spring-based kinetic titles, `whileInView` reveals, gesture interactions, and a spring-smoothed journey rail that doubles as room navigation.
+- **Tailwind CSS 3** — night-museum design tokens (ink, brass, ivory), Fraunces display serif + Space Grotesk labels, frosted “plaque” glass cards.
+- **Zustand** — tiny store for discrete state only (collected sparks, secret room); per-frame values stay in refs/motion values.
+- **Mobile-first** — designed at 390px, verified at 390×844, 390×620 (short in-app height) and 1440×900; `prefers-reduced-motion` disables parallax, camera sway and ambient animation.
+
+**Backend (MERN-ready)** — classic shape: Vite/React client + Node/Express API + optional MongoDB.
+
+- `server/index.js` — Express app: `GET /api/health`, `GET /api/guestbook`, `POST /api/guestbook` with server-side validation (length, no links/HTML), a per-IP rate-limit guard, JSON error envelope and localhost-only CORS for dev.
+- `server/guestbookCore.js` — the shared core. Storage is **in-memory by default** (zero setup); set `MONGODB_URI` and wishes persist in **MongoDB via Mongoose** (optional dependency, lazy-loaded, cached connection, automatic fallback to memory on any failure).
+- `api/health.js` + `api/guestbook.js` — the same core as **Vercel serverless functions**, so the live guestbook works in production. Without `MONGODB_URI`, wishes live per function instance and reset on cold start — disclosed, not hidden.
+- The finale guestbook handles all four states (loading / live / offline-on-device via `localStorage` / error) and never loses a wish you typed.
+
+**Assets & SEO** — all artwork is AI-generated (fictional couple; no real photos), inlined as data URIs in five lazy chunks so the shell paints first. Full Open Graph/Twitter meta, JSON-LD, canonical URL, `robots.txt`, `sitemap.xml`, and a generated 1200×630 OG card served from `/api/og`.
+
+## 🚀 Run it
+
+```bash
+npm install
+
+# frontend only (guestbook falls back to on-device storage)
+npm run dev            # http://localhost:5173
+
+# full stack: Express API on :4000 + Vite client
+npm run server         # terminal 1 — API
+npm run dev            # terminal 2 — client (point fetches at :4000 via a proxy if you like)
+
+npm run build          # production build → dist/
+npm run preview        # preview the build
+```
+
+Optional persistence: copy `.env.example` to `.env` and set `MONGODB_URI` (never commit a real one).
+On Vercel, set the same variable in project settings and redeploy.
+
+## 📁 Project shape
 
 ```
 src/
-├── App.jsx                 # Shell: phone frame, chrome, spring scene transitions, hash resume
-├── components/chrome.jsx   # Topbar, filmstrip, ghost dock, chapters, hearts, characters
-├── scenes/
-│   ├── ScenesA.jsx         # Prologue → Confession
-│   └── ScenesB.jsx         # City Ride → Finale + secret 13th page
-├── three/
-│   └── Stage3D.jsx         # Persistent Three.js depth: heart constellation + sparkles
-├── store/useFilm.js        # Zustand store with persistence
-├── lib/
-│   ├── audio.js            # Generative WebAudio score + SFX
-│   └── images.js           # Lazy image-data chunks + art direction map
-└── assets/imgdata-*.js     # AI-generated demo imagery (data URIs, code-split)
-api/og.js                   # Serverless Open-Graph preview image
+  App.jsx            entrance, topbar (spark counter), journey rail, footer
+  rooms.jsx          room shell, 12 interactions, guestbook, secret room
+  rooms-data.js      the twelve rooms: palette, exhibit copy, art direction
+  three/Corridor.jsx fixed R3F world — arches, photo planes, particles, camera rig
+  store.js           Zustand store + shared journey ref for the 3D camera
+  lib/images.js      lazy AI-art loader + named art map
+server/
+  index.js           Express API (local / classic MERN)
+  guestbookCore.js   validation, rate limit, memory + optional Mongo storage
+api/
+  health.js · guestbook.js · og.js   Vercel serverless equivalents + OG card
 ```
 
-## 🚀 Run it locally
+## 🎨 Design notes
 
-```bash
-git clone https://github.com/Pralaykr420/anniversery-react-project.git
-cd anniversery-react-project
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build
-```
+- **Anti-template by construction:** no hero-features-footer grammar — the page *is* a corridor, navigation *is* a journey line, progress *is* distance walked, and the collectible system replaces the usual “scroll for more”.
+- Every room owns a palette; the 3D fog, arch glow, particles and DOM accents all shift together, so colour tells you where you are before the title does.
+- Text never floats over faces: copy sits on frosted plaques beside the framed art, readable at short phone heights.
 
-No environment variables are required — see [`.env.example`](.env.example).
-
-## 🎨 Make it yours
-
-1. Swap the story text in `src/scenes/` — every scene is one readable component.
-2. Replace the art in `src/assets/imgdata-*.ts` (or point `src/lib/images.ts` at your own files).
-3. Retune the palette in `tailwind.config.ts` — the whole film follows the tokens.
-4. Deploy: import the repo into Vercel, framework preset **Vite**, done.
-
-## 🛣️ Roadmap
-
-- [ ] WebGPU renderer path with automatic WebGL fallback
-- [ ] Gyroscope parallax for the finale rig on mobile
-- [ ] Shareable per-scene deep links with dynamic OG cards
-- [ ] PWA install + offline replay
-
-## 📝 Notes
-
-The storyline (Aru × Mimi) and all imagery are **fictional and AI-generated** — this is a
-portfolio demo of an interactive-anniversary format. No personal photos, no tracking,
-no backend, no secrets.
-
-## 👨‍💻 Author
-
-**Pralay Kumar Mahata** — React developer
-[GitHub @Pralaykr420](https://github.com/Pralaykr420) · [Live demo](https://anniversery-react-project.vercel.app)
+---
 
 <div align="center">
 
-*Built with React, Three.js and an unreasonable amount of love for detail.* 💖
-
-`interactive anniversary website` · `animated love story` · `couple anniversary theme` · `Valentine interactive website` · `React Three.js` · `Framer Motion`
+Built by **Pralay Kumar Mahata** · [GitHub](https://github.com/Pralaykr420) · Aru × Mimi are fictional; the feelings are load-bearing.
 
 </div>

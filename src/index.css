@@ -2,16 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-/* React integration overrides (after the ported film cascade) */
-#root { display: contents; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body {
+  background: #0d0b10;
+  color: #f3ecdd;
+  font-family: Inter, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
-.cam-frame { position: absolute; inset: 0; }
-.cam-frame .cam-shoot, .cam-frame .cam-photo { width: 100%; height: 100%; }
-.scene { z-index: 5; }
-.tap-particle { z-index: 70; }
+::selection { background: #c9a227; color: #0d0b10; }
+
+/* Museum plaque: frosted dark glass with a brass hairline */
+.plaque {
+  background: linear-gradient(160deg, rgba(23,19,28,.88), rgba(13,11,16,.82));
+  border: 1px solid rgba(201,162,39,.28);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(243,236,221,.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.frame-img {
+  border: 1px solid rgba(201,162,39,.45);
+  box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 10px rgba(13,11,16,.55), 0 0 0 11px rgba(201,162,39,.25);
+}
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(5,4,8,.72) 100%);
+}
+.spark-glow { filter: drop-shadow(0 0 10px rgba(255,205,84,.95)) drop-shadow(0 0 26px rgba(255,170,60,.55)); }
+@keyframes sparkPulse { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.22) rotate(20deg); } }
+.spark-pulse { animation: sparkPulse 2.2s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.floaty { animation: floaty 5s ease-in-out infinite; }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.shimmer {
+  background: linear-gradient(100deg, #1c1622 40%, #2c2236 50%, #1c1622 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+input, textarea { outline: none; }
+input:focus, textarea:focus { border-color: rgba(201,162,39,.8) !important; box-shadow: 0 0 0 3px rgba(201,162,39,.18); }
+
 @media (prefers-reduced-motion: reduce) {
-  .scene.active { animation: none; }
+  html { scroll-behavior: auto; }
+  .spark-pulse, .floaty, .shimmer { animation: none; }
 }
